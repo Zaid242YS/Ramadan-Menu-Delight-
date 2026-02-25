@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramadan Suhur & Iftar Meal Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep-teal: #1a4a4a;
+    --teal: #2a7a6a;
+    --gold: #c9972a;
+    --gold-light: #f0c85a;
+    --cream: #fdf6ec;
+    --text-dark: #1a2a2a;
+    --text-mid: #3a5a5a;
+    --suhur-bg: #1a2a4a;
+    --suhur-accent: #6a8acf;
+    --iftar-bg: #4a1a1a;
+    --iftar-accent: #cf6a2a;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --br: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; }
+
+  .site-header {
+    background: linear-gradient(135deg, var(--deep-teal) 0%, #0d3030 60%);
+    color: white; text-align: center; padding: 48px 24px 40px; position: relative; overflow: hidden;
+  }
+  .site-header::before {
+    content:''; position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .bismillah { font-family:'Amiri',serif; font-size:1.8rem; color:var(--gold-light); margin-bottom:16px; }
+  .moon-icon { font-size:2.4rem; margin-bottom:12px; display:block; }
+  .site-header h1 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,3rem); font-weight:700; margin-bottom:8px; line-height:1.2; }
+  .site-header .tagline { font-size:1.05rem; color:rgba(255,255,255,0.75); margin-bottom:18px; font-style:italic; }
+  .header-badge { display:inline-block; background:rgba(201,151,42,0.25); border:1px solid var(--gold); color:var(--gold-light); font-size:0.82rem; padding:5px 18px; border-radius:50px; letter-spacing:0.08em; margin-bottom:8px; }
+  .author-line { font-size:0.88rem; color:rgba(255,255,255,0.6); margin-top:14px; }
+  .author-line strong { color:rgba(255,255,255,0.85); }
+
+  .main-container { max-width:1100px; margin:0 auto; padding:40px 20px 60px; }
+
+  .tip-banner {
+    background:linear-gradient(135deg,var(--gold) 0%,#e8b030 100%);
+    color:var(--deep-teal); border-radius:var(--br); padding:18px 24px; margin-bottom:28px;
+    display:flex; align-items:center; gap:14px; box-shadow:var(--card-shadow);
+  }
+  .tip-banner .tip-icon { font-size:1.6rem; flex-shrink:0; }
+  .tip-banner p { font-size:0.92rem; font-weight:700; line-height:1.5; }
+  .tip-banner span { font-weight:400; display:block; color:rgba(26,74,74,0.85); margin-top:2px; font-size:0.88rem; }
+
+  .tab-nav { display:flex; gap:12px; justify-content:center; margin-bottom:36px; flex-wrap:wrap; }
+  .tab-btn {
+    padding:13px 36px; border-radius:50px; border:2px solid transparent;
+    font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:600;
+    cursor:pointer; transition:all 0.3s ease; letter-spacing:0.03em;
+  }
+  .tab-btn.suhur:not(.active) { background:transparent; color:var(--suhur-bg); border-color:var(--suhur-bg); }
+  .tab-btn.suhur.active { background:var(--suhur-bg); color:white; border-color:var(--suhur-bg); box-shadow:0 4px 20px rgba(26,42,74,0.35); }
+  .tab-btn.iftar:not(.active) { background:transparent; color:var(--iftar-bg); border-color:var(--iftar-bg); }
+  .tab-btn.iftar.active { background:var(--iftar-bg); color:white; border-color:var(--iftar-bg); box-shadow:0 4px 20px rgba(74,26,26,0.35); }
+
+  .plan-panel { display:none; animation:fadeIn 0.4s ease; }
+  .plan-panel.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .panel-header {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:16px; margin-bottom:24px; padding:24px 28px; border-radius:var(--br); color:white;
+  }
+  .panel-header.suhur { background:linear-gradient(135deg,var(--suhur-bg),#2a3a6a); }
+  .panel-header.iftar { background:linear-gradient(135deg,var(--iftar-bg),#6a2a1a); }
+  .panel-title { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; }
+  .panel-subtitle { font-size:0.9rem; opacity:0.8; margin-top:4px; }
+
+  .generate-btn {
+    padding:11px 28px; border-radius:50px; border:none; font-family:'Lato',sans-serif;
+    font-size:0.95rem; font-weight:700; cursor:pointer; transition:all 0.25s ease;
+    letter-spacing:0.04em; white-space:nowrap;
+  }
+  .generate-btn.suhur { background:var(--suhur-accent); color:white; }
+  .generate-btn.iftar { background:var(--iftar-accent); color:white; }
+  .generate-btn:hover { transform:translateY(-2px); filter:brightness(1.1); box-shadow:0 6px 18px rgba(0,0,0,0.25); }
+
+  .nutrition-bar {
+    display:flex; gap:16px; flex-wrap:wrap; margin-bottom:28px; padding:20px 24px;
+    background:white; border-radius:var(--br); box-shadow:var(--card-shadow);
+  }
+  .nutrition-bar h3 { width:100%; font-family:'Playfair Display',serif; font-size:1rem; color:var(--text-mid); margin-bottom:8px; }
+  .nutr-card { flex:1; min-width:110px; text-align:center; padding:12px 8px; border-radius:12px; background:var(--cream); }
+  .nutr-value { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; display:block; }
+  .nutr-label { font-size:0.78rem; color:var(--text-mid); margin-top:3px; }
+  .suhur-nutrition .nutr-value { color:var(--suhur-bg); }
+  .iftar-nutrition .nutr-value { color:var(--iftar-bg); }
+
+  .week-title {
+    font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; color:var(--teal);
+    margin:28px 0 14px; border-left:4px solid var(--gold); padding-left:14px;
+  }
+  .meals-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; margin-bottom:8px; }
+  .meal-card {
+    background:white; border-radius:var(--br); box-shadow:var(--card-shadow); padding:20px;
+    border-top:4px solid var(--teal); transition:transform 0.2s ease,box-shadow 0.2s ease;
+  }
+  .meal-card:hover { transform:translateY(-3px); box-shadow:0 8px 32px rgba(0,0,0,0.13); }
+  .meal-card.suhur-card { border-top-color:var(--suhur-accent); }
+  .meal-card.iftar-card { border-top-color:var(--iftar-accent); }
+  .meal-day { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px; }
+  .meal-card.suhur-card .meal-day { color:var(--suhur-accent); }
+  .meal-card.iftar-card .meal-day { color:var(--iftar-accent); }
+  .meal-name { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:600; margin-bottom:10px; line-height:1.35; }
+  .meal-details { font-size:0.84rem; color:var(--text-mid); line-height:1.6; }
+  .meal-tip { margin-top:12px; padding:8px 12px; border-radius:8px; font-size:0.8rem; font-style:italic; color:white; }
+  .meal-tip.suhur-tip { background:var(--suhur-bg); }
+  .meal-tip.iftar-tip { background:var(--iftar-bg); }
+
+  footer { text-align:center; padding:28px 20px; background:var(--deep-teal); color:rgba(255,255,255,0.6); font-size:0.85rem; }
+  footer strong { color:rgba(255,255,255,0.9); }
+
+  @media(max-width:600px){
+    .panel-header{flex-direction:column;align-items:flex-start;}
+    .meals-grid{grid-template-columns:1fr;}
+    .nutr-card{min-width:80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="moon-icon">🌙</span>
+  <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+  <div class="header-badge">RAMADAN NUTRITION GUIDE</div>
+  <h1>Suhur &amp; Iftar Meal Planner</h1>
+  <p class="tagline">Nourish Your Fast — From Dawn to Dusk</p>
+  <p class="author-line">Developed and Compiled by <strong>Zaid Adib Ansari</strong><br>The Balanced Middle Path Academy, LLC</p>
+</header>
+
+<div class="main-container">
+
+  <div class="tip-banner">
+    <div class="tip-icon">⭐</div>
+    <p>Ramadan Sunnah Tip
+      <span>Break your fast with dates and water before Iftar — following the blessed tradition of the Prophet ﷺ. Begin Suhur with a niyyah (intention) for the day's fast.</span>
+    </p>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn suhur active" onclick="showTab('suhur')">🌅 Suhur (Pre-Dawn)</button>
+    <button class="tab-btn iftar" onclick="showTab('iftar')">🌇 Iftar (Breaking Fast)</button>
+  </div>
+
+  <!-- SUHUR PANEL -->
+  <div class="plan-panel active" id="suhur-panel">
+    <div class="panel-header suhur">
+      <div>
+        <div class="panel-title">🌅 Your Weekly Suhur Meal Plan</div>
+        <div class="panel-subtitle">Slow-release energy · High protein · Hydration-rich</div>
+      </div>
+      <button class="generate-btn suhur" onclick="generatePlan('suhur')">Generate New Plan ↻</button>
+    </div>
+    <div class="nutrition-bar suhur-nutrition">
+      <h3>⚡ Average Daily Suhur Nutrition</h3>
+      <div class="nutr-card"><span class="nutr-value">500–600</span><div class="nutr-label">Calories</div></div>
+      <div class="nutr-card"><span class="nutr-value">25–35g</span><div class="nutr-label">Protein</div></div>
+      <div class="nutr-card"><span class="nutr-value">15–20g</span><div class="nutr-label">Healthy Fats</div></div>
+      <div class="nutr-card"><span class="nutr-value">55–70g</span><div class="nutr-label">Complex Carbs</div></div>
+      <div class="nutr-card"><span class="nutr-value">2–3 cups</span><div class="nutr-label">Hydration Goal</div></div>
+    </div>
+    <div id="suhur-weeks"></div>
+  </div>
+
+  <!-- IFTAR PANEL -->
+  <div class="plan-panel" id="iftar-panel">
+    <div class="panel-header iftar">
+      <div>
+        <div class="panel-title">🌇 Your Weekly Iftar Meal Plan</div>
+        <div class="panel-subtitle">Energy-replenishing · Balanced nutrition · Dates-first tradition</div>
+      </div>
+      <button class="generate-btn iftar" onclick="generatePlan('iftar')">Generate New Plan ↻</button>
+    </div>
+    <div class="nutrition-bar iftar-nutrition">
+      <h3>🍽️ Average Daily Iftar Nutrition</h3>
+      <div class="nutr-card"><span class="nutr-value">700–850</span><div class="nutr-label">Calories</div></div>
+      <div class="nutr-card"><span class="nutr-value">35–45g</span><div class="nutr-label">Protein</div></div>
+      <div class="nutr-card"><span class="nutr-value">20–28g</span><div class="nutr-label">Healthy Fats</div></div>
+      <div class="nutr-card"><span class="nutr-value">70–90g</span><div class="nutr-label">Carbohydrates</div></div>
+      <div class="nutr-card"><span class="nutr-value">Dates + Water</span><div class="nutr-label">Break Fast With</div></div>
+    </div>
+    <div id="iftar-weeks"></div>
+  </div>
+
+</div>
+
+<footer>
+  <p>🌙 Ramadan Mubarak | <strong>The Balanced Middle Path Academy, LLC</strong></p>
+  <p style="margin-top:6px;">Developed by Zaid Adib Ansari · Halal &amp; Wholesome Ramadan Nutrition</p>
+</footer>
+
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+const suhurData = [
+  [
+    {name:'Oatmeal with Dates, Almonds & Honey',details:'Rolled oats · 3 Medjool dates · Sliced almonds · Raw honey · Cinnamon · Warm water',tip:'Oats provide slow-release energy to sustain your fast through the afternoon.'},
+    {name:'Egg & Avocado Whole Wheat Toast',details:'2 boiled eggs · ½ avocado · Whole wheat bread · Himalayan salt · Cumin sprinkle',tip:'Protein + healthy fats — the ideal combination for a long, sustained fast.'},
+    {name:'Greek Yogurt Parfait with Berries & Granola',details:'Full-fat Greek yogurt · Mixed berries · Halal granola · Chia seeds · Honey',tip:'Probiotics support gut health and digestion during fasting periods.'},
+    {name:'Halal Turkey & Cheese Whole Wheat Wrap',details:'Whole wheat tortilla · Halal turkey slices · Cheddar · Cucumber · Hummus',tip:'Lean protein and complex carbs make this a fasting-day powerhouse.'},
+    {name:'Brown Rice Congee with Soft-Boiled Egg',details:'Brown rice porridge · 1 soft-boiled egg · Ginger · Spring onion · Sesame oil',tip:'Congee is gentle on the stomach and keeps you hydrated through the fast.'},
+    {name:'Nut Butter Banana Smoothie Bowl',details:'Almond butter · Banana · Oat milk · Chia seeds · Sliced kiwi topping',tip:'Natural sugars from banana provide immediate energy at Suhur.'},
+    {name:'Chicken & Vegetable Fried Brown Rice',details:'Brown rice · Diced chicken · Carrots · Peas · Soy sauce · Sesame oil · Egg',tip:'Balanced macro meal — protein, carbs, and vegetables all in one dish.'},
+  ],
+  [
+    {name:'Quinoa Porridge with Almond Milk & Dates',details:'Quinoa · Almond milk · Cinnamon · Dates · Walnuts · Maple syrup',tip:'Quinoa is a complete protein — all essential amino acids in one bowl.'},
+    {name:'Masala Omelette with Whole Wheat Roti',details:'3-egg omelette · Tomato · Onion · Green chilli · Cumin · Whole wheat roti',tip:'A classic South Asian Suhur — filling, flavorful, and sustaining.'},
+    {name:'Tuna & Avocado Rice Bowl',details:'Brown rice · Canned tuna · Avocado · Cucumber · Lemon · Olive oil',tip:'Omega-3 rich tuna supports brain clarity during fasting hours.'},
+    {name:'Red Lentil Soup with Whole Grain Bread',details:'Red lentil soup · Lemon juice · Cumin · Whole grain bread · Olive oil drizzle',tip:'Lentils are high in fiber and protein — ideal Suhur food.'},
+    {name:'Overnight Oats with Chia & Mango',details:'Rolled oats · Chia seeds · Coconut milk · Diced mango · Honey',tip:'Prepare the night before for the easiest Suhur ever.'},
+    {name:'Halal Beef Kofta with Hummus & Pita',details:'Ground beef kofta · Whole wheat pita · Hummus · Tomato · Cucumber',tip:'This Suhur covers you with protein-dense halal beef and fiber from pita.'},
+    {name:'Smoked Halal Salmon Bagel',details:'Whole wheat bagel · Smoked halal salmon · Cream cheese · Capers · Red onion',tip:'Rich in omega-3 and protein for a luxurious pre-dawn meal.'},
+  ],
+  [
+    {name:'Date & Walnut Energy Balls with Warm Milk',details:'Medjool dates · Walnuts · Oats · Coconut · Warm halal milk · Cinnamon',tip:'Quick to prepare and rich in natural energy for the fast ahead.'},
+    {name:'Shakshuka with Whole Wheat Bread',details:'Poached eggs in tomato sauce · Cumin · Paprika · Whole wheat bread',tip:'Shakshuka is beloved across the Muslim world — hearty and nourishing.'},
+    {name:'Malaysian Chicken Porridge (Bubur Ayam)',details:'Rice porridge · Shredded chicken · Ginger · Spring onion · Fried shallots',tip:'A Malaysian Suhur favorite — comforting, warming, and sustaining.'},
+    {name:'Peanut Butter & Banana Whole Grain Wrap',details:'Whole grain tortilla · Natural peanut butter · Banana · Honey · Chia seeds',tip:'Easy to assemble at 4am — zero cooking required.'},
+    {name:'Halal Beef & Vegetable Soup',details:'Beef chunks · Carrots · Potatoes · Celery · Bay leaf · Himalayan salt',tip:'Soup hydrates while nourishing — perfect before a long fast.'},
+    {name:'Labneh with Cucumber & Whole Wheat Toast',details:'Labneh (strained yogurt) · Cucumber · Za\'atar · Olive oil · Whole wheat toast',tip:'A Levantine Suhur staple — light yet filling with excellent healthy fats.'},
+    {name:'Muesli with Full-Fat Milk & Fresh Fruit',details:'Rolled oats · Mixed nuts · Dried apricots · Fresh banana · Full-fat milk',tip:'No cooking needed — nutrient-dense and ready in minutes.'},
+  ],
+  [
+    {name:'French Toast with Honey & Strawberries',details:'Whole wheat bread · Eggs · Cinnamon · Halal butter · Strawberries · Raw honey',tip:'Eggs provide lasting satiety — keeping hunger at bay during the fast.'},
+    {name:'Foul Medames with Pita & Olive Oil',details:'Fava beans · Garlic · Lemon · Cumin · Whole wheat pita · Olive oil drizzle',tip:'A beloved Middle Eastern Suhur — high fiber, high protein, deeply satisfying.'},
+    {name:'Chicken & Egg Nasi Lemak (Ramadan Style)',details:'Coconut rice · Hard-boiled egg · Chicken rendang · Cucumber · Mild sambal',tip:'A Malaysian Ramadan classic — satisfying through the longest fasts.'},
+    {name:'High-Protein Smoothie Bowl',details:'Greek yogurt · Protein-rich granola · Banana · Almond butter · Flax seeds',tip:'Drink 2 glasses of water alongside this to stay hydrated all day.'},
+    {name:'Baked Beans on Whole Wheat Toast with Eggs',details:'Halal baked beans · 2 poached eggs · Whole wheat toast · Himalayan salt',tip:'Simple, affordable, and packed with fiber and protein.'},
+    {name:'Lamb & Vegetable Stew with Rice',details:'Diced lamb · Sweet potato · Chickpeas · Cumin · Coriander · Basmati rice',tip:'Substantial Suhur for days with very long fasting hours.'},
+    {name:'Dates, Warm Milk & Nut Mix',details:'5 Medjool dates · Warm milk with turmeric · Mixed nuts · Dried figs',tip:'When time is short — the simplest Suhur is still blessed and sustaining.'},
+  ],
+];
+
+const iftarData = [
+  [
+    {name:'Harira Soup → Chicken Shawarma Bowl',details:'Moroccan harira soup · Chicken shawarma over vermicelli · Yogurt sauce · Warm pita',tip:'Start gently with harira before the main — a beautiful North African tradition.'},
+    {name:'3 Dates + Water → Lamb Biryani',details:'Dates + water · Red lentil soup · Fragrant lamb biryani · Cucumber raita · Salad',tip:'The two-phase Iftar — break gently, then eat heartily after Maghrib prayer.'},
+    {name:'Samosas → Chicken Tikka Masala with Naan',details:'2 baked samosas · Chicken tikka masala · Garlic naan · Basmati rice · Fresh salad',tip:'Let the light starter settle before moving to the main course.'},
+    {name:'Dates → Beef Shawarma Plate',details:'Dates + water · Beef shawarma · Hummus · Tabbouleh · Warm pita · Pickles',tip:'A complete Lebanese-inspired Iftar — satisfying and beautifully balanced.'},
+    {name:'Fattoush → Grilled Fish with Saffron Rice',details:'Fattoush salad · Harissa-marinated grilled fish · Saffron rice · Lemon tahini',tip:'Light and elegant — ideal when appetite may be smaller after fasting.'},
+    {name:'Shorba → Slow-Cooked Lamb Shanks',details:'Lamb shorba · Slow-braised lamb shanks · Couscous · Roasted vegetables',tip:'Make the shanks in advance for easy, celebratory Iftar service.'},
+    {name:'Dates → Chicken Mandi Rice',details:'Dates + water · Traditional chicken mandi · Tomato dip · Yogurt · Fried onions',tip:'Arabian Peninsula classic — fragrant, celebratory, and deeply satisfying.'},
+  ],
+  [
+    {name:'Dates → Moroccan Tagine with Couscous',details:'Dates + water · Chicken & apricot tagine · Whole wheat couscous · Almonds · Harissa',tip:'The natural sugars from apricots complement the Ramadan sweetness tradition.'},
+    {name:'Lentil Soup → Turkey Kofta with Quinoa',details:'Lentil soup · Turkey kofta · Quinoa pilaf · Shepherd salad · Yogurt dip',tip:'Quinoa provides complete protein alongside the halal turkey kofta.'},
+    {name:'Dates → Beef Rendang with Coconut Rice',details:'Dates + water · Slow-cooked beef rendang · Coconut rice · Cucumber salad',tip:'A Southeast Asian Ramadan treasure — worth every hour of slow cooking.'},
+    {name:'Dates → Chicken Biryani (Family Style)',details:'Dates + water · Fragrant chicken biryani · Raita · Boiled egg · Fried onions',tip:'East African and South Asian fusion — representing the ummah beautifully.'},
+    {name:'Dates → Grilled Salmon with Farro',details:'Dates + water · Herb-crusted salmon · Farro tabbouleh · Roasted asparagus',tip:'A lighter Iftar option — ideal mid-Ramadan when appetite has adjusted.'},
+    {name:'Harira → Lamb Kebabs with Bulgur',details:'Harira soup · Adana lamb kebabs · Bulgur pilaf · Shepherd salad · Labneh',tip:'Turkish-influenced Iftar — protein-rich and beautifully energy-restoring.'},
+    {name:'Dates → Chicken Kapama (Stewed Chicken)',details:'Dates + water · Kapama-style stewed chicken · Vermicelli rice · Fattoush',tip:'Balkan Muslim Ramadan tradition — slow-cooked simplicity at its finest.'},
+  ],
+  [
+    {name:'Dates → Nihari with Naan',details:'Dates + water · Slow-cooked nihari (beef shank stew) · Garlic naan · Ginger · Lime',tip:'Nihari was traditionally an Iftar meal — rich, slow-cooked, deeply comforting.'},
+    {name:'Lentil Soup → Mediterranean Fish Bake',details:'Lentil soup · Mediterranean-baked sea bass · Orzo salad · Greek salad · Pita',tip:'Light on the stomach yet full of flavor and complete nutrition.'},
+    {name:'Dates → Chicken Machboos (Kuwaiti Rice)',details:'Dates + water · Chicken machboos · Dakous tomato sauce · Cucumber salad',tip:'Gulf-style celebration rice — perfect for the last third of Ramadan.'},
+    {name:'Soup → Halal Beef Bulgogi Bowl',details:'Miso-style halal soup · Beef bulgogi · Kimchi rice · Edamame · Sesame seeds',tip:'A Korean Muslim fusion Iftar — popular in multicultural Muslim communities.'},
+    {name:'Dates → Slow-Roasted Lamb Ouzi',details:'Dates + water · Slow-roasted lamb ouzi · Fragrant rice · Yogurt · Pine nuts',tip:'A special-occasion Levantine dish — make it for Ramadan weekends.'},
+    {name:'Shorba → Chicken Curry with Roti',details:'Shorba soup · Chicken curry · Whole wheat roti · Coconut chutney · Salad',tip:'A Malaysian-Indian Iftar staple found in homes across the Muslim world.'},
+    {name:'Dates → Grilled Swordfish with Quinoa Tabbouleh',details:'Dates + water · Grilled swordfish · Quinoa tabbouleh · Hummus · Pita',tip:'High omega-3 seafood Iftar — lighter option perfect for Ramadan nights.'},
+  ],
+  [
+    {name:'Dates → Chicken Jollof Rice',details:'Dates + water · West African chicken jollof · Fried plantain · Coleslaw',tip:'Nigerian and Ghanaian Muslim communities celebrate Iftar with jollof rice.'},
+    {name:'Lentil Soup → Harissa Lamb Meatballs',details:'Lentil soup · Harissa lamb meatballs · Israeli couscous · Roasted peppers · Feta',tip:'North African fire in every bite — warm, spiced, and restorative.'},
+    {name:'Dates → Special Occasion Chicken Biryani',details:'Dates + water · Special chicken biryani · Borhani drink · Salad · Raita',tip:'Save the best biryani for the last week of Ramadan — celebrate every night.'},
+    {name:'Soup → Teriyaki Salmon Bowl',details:'Miso soup · Teriyaki halal salmon · Brown rice · Stir-fried broccoli · Sesame',tip:'A halal Japanese-inspired Iftar — popular in Muslim communities worldwide.'},
+    {name:'Dates → Moroccan Lamb & Prune Tagine',details:'Dates + water · Lamb & prune tagine · Saffron couscous · Preserved lemon · Almonds',tip:'Slow cook in the morning for an effortless Iftar that fills the house with fragrance.'},
+    {name:'Shorba → Chicken Shawarma Plate',details:'Chicken shorba · Grilled chicken shawarma · Rice · Garlic sauce · Pickles · Pita',tip:'A crowd-pleaser for large family Iftars — easy to scale up for gatherings.'},
+    {name:'Dates → Celebration Lamb Mansaf',details:'Dates + water · Jordanian lamb mansaf · Jameed sauce · Fragrant rice · Flatbread',tip:'End Ramadan with the most beloved dish of the Levant — Mansaf brings barakah.'},
+  ],
+];
+
+function renderMeals(type) {
+  const data = type === 'suhur' ? suhurData : iftarData;
+  buildHTML(type, data);
+}
+
+function generatePlan(type) {
+  const data = type === 'suhur' ? suhurData : iftarData;
+  const shuffled = data.map(week => [...week].sort(() => Math.random() - 0.5)).sort(() => Math.random() - 0.5);
+  buildHTML(type, shuffled);
+}
+
+function buildHTML(type, data) {
+  const container = document.getElementById(type + '-weeks');
+  const cardClass = type + '-card';
+  const tipClass = type + '-tip';
+  let html = '';
+  data.forEach((week, wi) => {
+    html += `<div class="week-title">Week ${wi+1}</div><div class="meals-grid">`;
+    week.forEach((meal, di) => {
+      html += `<div class="meal-card ${cardClass}" style="animation:fadeIn 0.3s ease ${di*0.06}s both">
+        <div class="meal-day">${DAYS[di]}</div>
+        <div class="meal-name">${meal.name}</div>
+        <div class="meal-details">${meal.details}</div>
+        <div class="meal-tip ${tipClass}">💡 ${meal.tip}</div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function showTab(type) {
+  document.querySelectorAll('.plan-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(type + '-panel').classList.add('active');
+  document.querySelector('.tab-btn.' + type).classList.add('active');
+}
+
+renderMeals('suhur');
+renderMeals('iftar');
+</script>
+</body>
+</html>
